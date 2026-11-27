@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Label Check — Packaged Food Scanner & Comparator</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <a href="/" class="brand" aria-label="Label Check Home">
+          <span class="brand-icon" aria-hidden="true">🔍</span>
+          <span class="brand-name">Label Check</span>
+        </a>
+        <p class="tagline">Decode ingredients, allergens & nutrition in seconds</p>
+      </div>
+
+      <nav class="header-actions" aria-label="Primary controls">
+        <button
+          type="button"
+          id="favorites-toggle-btn"
+          class="btn btn-outline btn-sm"
+          aria-expanded="false"
+          aria-controls="favorites-section"
+        >
+          ♥ Saved (<span id="favorites-count">0</span>)
+        </button>
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          class="btn btn-outline btn-sm"
+          aria-pressed="false"
+          aria-label="Switch to dark mode"
+        >
+          🌙 Dark
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-content" tabindex="-1">
+    <!-- Saved Favorites Drawer/Section -->
+    <section
+      id="favorites-section"
+      class="favorites-section"
+      aria-labelledby="favorites-heading"
+      hidden
+    >
+      <div class="results-header">
+        <h2 id="favorites-heading" class="section-title">Saved Foods</h2>
+        <button type="button" id="favorites-close-btn" class="btn btn-ghost btn-sm">
+          ✕ Hide Saved
+        </button>
+      </div>
+      <div id="favorites-grid" class="product-grid"></div>
+    </section>
+
+    <!-- Search & Barcode Section -->
+    <section class="search-section" aria-labelledby="search-heading">
+      <h1 id="search-heading" class="visually-hidden">Search packaged food products or scan barcode</h1>
+      <form id="search-form" class="search-form" role="search">
+        <label for="search-input" class="visually-hidden">Product name or barcode</label>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search product name or enter barcode (press / to focus)..."
+          autocomplete="off"
+          aria-describedby="search-hint"
+        />
+        <button type="submit" id="search-btn" class="btn btn-primary">Search</button>
+        <button type="button" id="scan-btn" class="btn btn-outline" aria-label="Scan barcode with camera">
+          📷 Scan
+        </button>
+      </form>
+      <p id="search-hint" class="search-hint">
+        Type at least 2 characters to search by name, enter an 8–14 digit barcode, or scan with your camera.
+      </p>
+
+      <!-- Recent Searches Bar -->
+      <div id="recent-searches" class="recent-searches" aria-label="Recent searches" hidden></div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="results-section" aria-labelledby="results-heading">
+      <div class="results-header">
+        <h2 id="results-heading" class="section-title">Search for a food product above</h2>
+        <span id="cache-badge" class="cache-badge" hidden>⚡ Loaded from cache</span>
+      </div>
+
+      <!-- Accessible Live Status Banner -->
+      <div id="status-message" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+      <!-- Dynamic Product Grid -->
+      <div id="results-grid" class="product-grid"></div>
+    </section>
+  </main>
+
+  <!-- Sticky Compare Dock -->
+  <aside id="compare-tray" class="compare-tray" aria-label="Product comparison selection" hidden>
+    <div class="container compare-tray-inner">
+      <div id="compare-slots" class="compare-slots"></div>
+      <div class="compare-tray-actions">
+        <button type="button" id="compare-now-btn" class="btn btn-primary btn-sm" disabled>
+          Compare Now (0/2)
+        </button>
+        <button type="button" id="compare-clear-btn" class="btn btn-outline btn-sm">
+          Clear
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Product Detail Modal -->
+  <dialog id="product-modal" class="modal" aria-labelledby="modal-title">
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h2 id="modal-title" class="modal-title">Product Details</h2>
+        <button type="button" id="modal-close-btn" class="btn btn-outline btn-sm" aria-label="Close product details">
+          ✕ Close
+        </button>
+      </div>
+      <div id="modal-body" class="modal-body" aria-live="polite"></div>
+    </div>
+  </dialog>
+
+  <!-- Side-by-Side Comparison Modal -->
+  <dialog id="compare-modal" class="modal modal-wide" aria-labelledby="compare-modal-title">
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h2 id="compare-modal-title" class="modal-title">Side-by-Side Comparison</h2>
+        <button type="button" id="compare-close-btn" class="btn btn-outline btn-sm" aria-label="Close comparison">
+          ✕ Close
+        </button>
+      </div>
+      <div id="compare-modal-body" class="modal-body" aria-live="polite"></div>
+    </div>
+  </dialog>
+
+  <!-- Camera Barcode Scanner Modal -->
+  <dialog id="scanner-modal" class="modal" aria-labelledby="scanner-modal-title">
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h2 id="scanner-modal-title" class="modal-title">Scan Product Barcode</h2>
+        <button type="button" id="scanner-close-btn" class="btn btn-outline btn-sm" aria-label="Close camera scanner">
+          ✕ Close
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="scanner-status" class="status-banner is-loading" role="status" aria-live="polite">
+          Starting camera...
+        </div>
+        <div id="scanner-viewport" class="scanner-viewport" hidden>
+          <video id="scanner-video" class="scanner-video" autoplay playsinline muted></video>
+          <div class="scanner-guide" aria-hidden="true"></div>
+        </div>
+        <p class="search-hint" style="text-align:center;">
+          Point your rear camera steady at an EAN-13 or UPC barcode on the package.
+        </p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Polite Screen-Reader Announcer for Toggle Actions (Favorites / Compare / Theme) -->
+  <div id="sr-announcer" class="visually-hidden" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Powered by Open Food Facts data. Built for smarter grocery decisions.</p>
+    </div>
+  </footer>
+</body>
+</html>
